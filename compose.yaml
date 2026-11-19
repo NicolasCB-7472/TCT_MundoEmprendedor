@@ -21,6 +21,9 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-mundoemprendedor}
       DB_USER: ${POSTGRES_USER:-mundo}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-mundo_local}
+      DEV_SEED: ${DEV_SEED:-false}
+      DEV_PASSWORD: ${DEV_PASSWORD:-}
+      DEV_EMAIL_DOMAIN: ${DEV_EMAIL_DOMAIN:-ejemplo.local}
     depends_on:
       db:
         condition: service_healthy
