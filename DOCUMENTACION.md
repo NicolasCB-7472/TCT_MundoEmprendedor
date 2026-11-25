@@ -1,6 +1,6 @@
-# MundoEmprendedor
+**MundoEmprendedor**
 
-## Índice
+**Índice**
 
 1. Descripción
 2. Qué ofrece la aplicación
@@ -9,6 +9,13 @@
    3.1. Ingresar y solicitar una cuenta
    3.2. Registrar una operación
    3.3. Comprobar la conexión con la base de datos
+   3.4. Funciones disponibles según el perfil
+      3.4.1. Administrador
+      3.4.2. Funcionario
+      3.4.3. Cajero
+      3.4.4. Cliente
+      3.4.5. Auditor
+      3.4.6. Funciones generales
 4. Tecnologías y conceptos técnicos
    4.1. Java: las instrucciones del servidor
    4.2. Servlet: quien atiende una consulta
@@ -26,13 +33,13 @@
 10. Comprobación y diagnóstico
 11. Resumen del diseño
 
-## 1. Descripción
+**1. Descripción**
 
 MundoEmprendedor es una aplicación web en desarrollo para acompañar proyectos y organizar algunas tareas de una futura plataforma financiera. Incluye una página de presentación, registro e inicio de sesión, administración de usuarios y herramientas básicas para funcionarios y cajeros.
 
 La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones, préstamos, depósitos a plazo fijo, saldos y un historial de operaciones. Las funciones financieras todavía son básicas: los préstamos y depósitos son registros administrativos, y los cambios de saldo son ajustes manuales; no se realizan transferencias ni cálculos de intereses o cuotas.
 
-## 2. Qué ofrece la aplicación
+**2. Qué ofrece la aplicación**
 
 - **Presentación del proyecto:** una portada con el nombre, el mensaje principal y una descripción de la idea.
 - **Registro de clientes:** una persona puede solicitar una cuenta; queda pendiente hasta que un administrador la habilite.
@@ -45,28 +52,28 @@ La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones
 - **Indicador de conexión:** muestra si la aplicación pudo realizar una consulta sencilla a PostgreSQL. La comprobación se hace al abrir la página y cada 30 segundos.
 - **Respuesta de estado en formato JSON:** el endpoint `/salud-db` informa si la conexión está disponible.
 
-### 2.1. Límites actuales
+**2.1. Límites actuales**
 
 La aplicación no procesa pagos ni transferencias, no calcula intereses, vencimientos o cuotas, y no tiene recuperación o cambio de contraseña. Los importes todavía no están asociados a una moneda. Los roles nuevos no reciben permisos automáticamente; las funciones disponibles dependen de los roles que el sistema reconoce.
 
 Las tablas necesarias se crean cuando se inicia la aplicación y se conservan los datos existentes. La base puede empezar sin usuarios; para crear cuentas de prueba existe una opción de desarrollo descrita más adelante.
 
-## 3. Cómo se usan las funciones principales
+**3. Cómo se usan las funciones principales**
 
-### 3.1. Ingresar y solicitar una cuenta
+**3.1. Ingresar y solicitar una cuenta**
 
 1. Una persona puede solicitar una cuenta de cliente desde el enlace «Quiero ser cliente» de la portada.
 2. La cuenta queda pendiente hasta que un administrador la habilite y le asigne un rol.
 3. Cuando tiene acceso habilitado y un rol asignado, la persona puede iniciar sesión desde `/acceso`.
 4. Los usuarios con rol de funcionario o cajero habilitado pueden entrar a `/operaciones`. Algunas herramientas, como administrar la pizarra o crear usuarios, están disponibles solo para funcionarios.
 
-### 3.2. Registrar una operación
+**3.2. Registrar una operación**
 
 En `/operaciones`, los funcionarios y cajeros pueden agregar, editar y dar de baja registros de préstamos y depósitos a plazo fijo. Estos registros guardan un cliente, un monto y una descripción; por sí solos no mueven dinero.
 
 También pueden sumar o restar un importe del saldo de un cliente, indicando el motivo. Cada acción se guarda en el historial con quién la realizó y sus detalles. El funcionario puede consultar ese historial.
 
-### 3.3. Comprobar la conexión con la base de datos
+**3.3. Comprobar la conexión con la base de datos**
 
 1. El navegador carga la página principal.
 2. El código de la página consulta `/salud-db`.
@@ -74,19 +81,49 @@ También pueden sumar o restar un importe del saldo de un cliente, indicando el 
 4. El servidor ejecuta `SELECT 1`, una consulta mínima que comprueba que la base responde.
 5. La página muestra el resultado: conectada o no disponible. Si la consulta falla, el detalle se escribe en el registro del servidor.
 
-## 4. Tecnologías y conceptos técnicos
+**3.4. Funciones disponibles según el perfil**
+
+La aplicación reconoce los perfiles Administrador, Funcionario, Cajero, Cliente y Auditor. El perfil determina qué herramientas aparecen y qué acciones se permiten. Las funciones descritas como no disponibles todavía no se pueden realizar desde la aplicación.
+
+**3.4.1. Administrador**
+
+Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. Los cambios de acceso quedan registrados. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente. La parametrización de transacciones todavía no está disponible.
+
+**3.4.2. Funcionario**
+
+En `/operaciones`, el funcionario puede crear cuentas habilitadas de cliente o cajero, administrar las publicaciones de la pizarra (crear, editar y retirar), gestionar registros de préstamos y depósitos a plazo fijo, ajustar saldos de clientes habilitados y consultar el historial de operaciones hechas por funcionarios y cajeros.
+
+Los registros de préstamos y depósitos son administrativos: permiten guardar y actualizar un monto y una descripción, pero no representan una solicitud del cliente ni un desembolso o depósito real.
+
+**3.4.3. Cajero**
+
+En `/operaciones`, el cajero puede crear, consultar, editar y dar de baja registros administrativos de préstamos y depósitos a plazo fijo de clientes habilitados. También puede sumar o restar importes del saldo, indicando un motivo. Cada acción se registra en el historial, aunque la consulta de ese historial está disponible para el funcionario.
+
+**3.4.4. Cliente**
+
+Desde la portada, una persona puede solicitar el registro de una cuenta de usuario como cliente. La cuenta queda pendiente hasta que un administrador la habilite. Esto no crea una cuenta financiera. Actualmente, el cliente no tiene una pantalla para pedir préstamos o depósitos a plazo fijo, modificar su saldo, convertir divisas ni consultar un historial propio de transacciones.
+
+**3.4.5. Auditor**
+
+El rol AUDITOR existe y puede asignarse a un usuario, pero todavía no hay herramientas específicas para ese perfil. No se puede consultar desde la aplicación la lista de clientes, cajeros y funcionarios, todas las transacciones o cuentas; tampoco se pueden bloquear usuarios, cuentas o transacciones.
+
+**3.4.6. Funciones generales**
+
+Todos los perfiles pueden iniciar sesión cuando el usuario está habilitado y tiene al menos un rol asignado, y pueden cerrar sesión. La aplicación no ofrece todavía parametrización de transacciones, conversiones de divisas ni funciones para bloquear cuentas o transacciones.
+
+**4. Tecnologías y conceptos técnicos**
 
 Esta sección describe la función de cada tecnología dentro del proyecto y cómo se relacionan sus componentes.
 
-### 4.1. Java: las instrucciones del servidor
+**4.1. Java: las instrucciones del servidor**
 
 Java es el lenguaje en que están escritas algunas instrucciones que funcionan detrás de la página. En este proyecto, esas instrucciones comprueban si la aplicación puede comunicarse con la base de datos.
 
-### 4.2. Servlet: quien atiende una consulta
+**4.2. Servlet: quien atiende una consulta**
 
 Un servlet es una parte del servidor que recibe una petición y devuelve una respuesta. Por ejemplo, cuando la página pregunta si la base de datos está disponible, `SaludDbServlet` recibe esa pregunta y responde con el resultado en `/salud-db`.
 
-### 4.3. La página: JSP, HTML, CSS y JavaScript
+**4.3. La página: JSP, HTML, CSS y JavaScript**
 
 Estos nombres corresponden a distintas tareas necesarias para mostrar y actualizar la página:
 
@@ -95,29 +132,29 @@ Estos nombres corresponden a distintas tareas necesarias para mostrar y actualiz
 - **CSS** define cómo se ve: colores, letras y distribución. También ayuda a que se acomode a pantallas pequeñas. En este proyecto, está en `estilos.css`.
 - **JavaScript** permite que la página vuelva a preguntar cada cierto tiempo si la base de datos responde y actualice el indicador que se ve en pantalla.
 
-### 4.4. PostgreSQL: el lugar donde se guardan los datos
+**4.4. PostgreSQL: el lugar donde se guardan los datos**
 
 PostgreSQL es un programa para guardar y consultar información. En este proyecto guarda usuarios, roles y datos de las funciones disponibles. Al iniciar, la aplicación prepara las tablas necesarias sin borrar los datos ya guardados. También comprueba periódicamente que puede comunicarse con la base.
 
-### 4.5. JDBC: el puente entre Java y la base de datos
+**4.5. JDBC: el puente entre Java y la base de datos**
 
 JDBC es una herramienta que permite que un programa escrito en Java se comunique con una base de datos. El controlador incluido en el proyecto traduce esa comunicación para PostgreSQL. La aplicación la usa para hacer una consulta mínima y confirmar que la base responde.
 
-### 4.6. Maven y archivo WAR: preparar la aplicación
+**4.6. Maven y archivo WAR: preparar la aplicación**
 
 Maven organiza las dependencias y prepara la aplicación para ejecutarla. Como resultado, crea un archivo WAR, un paquete con los archivos de la aplicación que Tomcat puede ejecutar.
 
-### 4.7. Tomcat: el programa que muestra la aplicación en la web
+**4.7. Tomcat: el programa que muestra la aplicación en la web**
 
 Tomcat recibe la aplicación preparada en el archivo WAR y la pone en funcionamiento. Luego permite abrir la página desde el navegador, en este caso usando el puerto 8080.
 
-### 4.8. Docker y Docker Compose: poner las piezas en marcha
+**4.8. Docker y Docker Compose: poner las piezas en marcha**
 
 Docker permite ejecutar programas en espacios separados llamados contenedores. Cada contenedor incluye lo necesario para que un componente funcione. En este proyecto hay dos: uno para la aplicación y otro para la base de datos.
 
 Docker Compose es la herramienta que inicia y coordina esos contenedores. Se ocupa de poner primero en marcha la base de datos y luego la aplicación. Cuando ambos están funcionando, se puede abrir la web en `http://localhost:8080`.
 
-## 5. Estructura del proyecto
+**5. Estructura del proyecto**
 
 | Archivo o carpeta | Para qué sirve |
 |---|---|
@@ -138,14 +175,14 @@ Docker Compose es la herramienta que inicia y coordina esos contenedores. Se ocu
 | `.dockerignore` | Indica qué archivos se excluyen del contexto de construcción de Docker. |
 | `.gitignore` | Indica qué archivos locales o generados no debe seguir Git. |
 
-## 6. Requisitos para ejecutarla
+**6. Requisitos para ejecutarla**
 
 - Docker Desktop instalado y en ejecución.
 - Acceso al puerto local 8080.
 
 Al ejecutar el proyecto con Docker Compose, Java, Maven y PostgreSQL funcionan dentro de los contenedores definidos para la aplicación.
 
-## 7. Cuentas de prueba para desarrollo
+**7. Cuentas de prueba para desarrollo**
 
 De forma opcional, se pueden crear cuentas de prueba al iniciar por primera vez con una base vacía. Para activarlo, agregar estas opciones al archivo `.env` antes de iniciar la aplicación:
 
@@ -157,7 +194,7 @@ DEV_EMAIL_DOMAIN=ejemplo.local
 
 La contraseña debe tener al menos 12 caracteres. Se crean cuentas de administrador, funcionario, auditor, cajero y cliente con direcciones como `admin@ejemplo.local`; todas usan la contraseña elegida. El dominio se puede cambiar. Esta opción es solo para desarrollo. Si las cuentas ya existen, cambiar la contraseña en `.env` no cambia sus contraseñas guardadas.
 
-## 8. Iniciar la aplicación
+**8. Iniciar la aplicación**
 
 Desde la carpeta del proyecto, ejecutar:
 
@@ -175,7 +212,7 @@ docker compose down
 
 Los datos de PostgreSQL se guardan en el volumen de Docker `postgres_data`, por lo que detener los servicios no los elimina.
 
-## 9. Configuración de PostgreSQL
+**9. Configuración de PostgreSQL**
 
 Compose usa estos valores predeterminados para desarrollo local:
 
@@ -197,7 +234,7 @@ PostgreSQL aplica las variables de inicialización cuando crea por primera vez e
 
 Las credenciales predeterminadas son para desarrollo local, no para un despliegue público.
 
-## 10. Comprobación y diagnóstico
+**10. Comprobación y diagnóstico**
 
 - **La página no abre:** verificar que Docker Desktop esté activo y que el puerto 8080 esté libre.
 - **El indicador muestra que la base no está disponible:** revisar que el servicio `db` esté iniciado y saludable, y que las variables de conexión coincidan con las usadas al crear el volumen.
@@ -206,7 +243,7 @@ Las credenciales predeterminadas son para desarrollo local, no para un despliegu
 - **Se necesita más detalle del error:** revisar los registros con `docker compose logs app` y `docker compose logs db`.
 - **La web tarda en reflejar el estado:** la página comprueba la conexión al cargarse y luego cada 30 segundos. También se puede recargar la página para iniciar una comprobación nueva.
 
-## 11. Resumen del diseño
+**11. Resumen del diseño**
 
 El navegador presenta la interfaz y envía las solicitudes. El servidor Java gestiona el acceso y las operaciones, y PostgreSQL conserva la información. Docker Compose mantiene la aplicación y la base de datos funcionando como servicios separados. El proyecto sigue en desarrollo y sus funciones actuales no reemplazan un sistema bancario completo.
 
