@@ -1,0 +1,212 @@
+# MundoEmprendedor
+
+## Índice
+
+1. Descripción
+2. Qué ofrece la aplicación
+   2.1. Límites actuales
+3. Cómo se usan las funciones principales
+   3.1. Ingresar y solicitar una cuenta
+   3.2. Registrar una operación
+   3.3. Comprobar la conexión con la base de datos
+4. Tecnologías y conceptos técnicos
+   4.1. Java: las instrucciones del servidor
+   4.2. Servlet: quien atiende una consulta
+   4.3. La página: JSP, HTML, CSS y JavaScript
+   4.4. PostgreSQL: el lugar donde se guardan los datos
+   4.5. JDBC: el puente entre Java y la base de datos
+   4.6. Maven y archivo WAR: preparar la aplicación
+   4.7. Tomcat: el programa que muestra la aplicación en la web
+   4.8. Docker y Docker Compose: poner las piezas en marcha
+5. Estructura del proyecto
+6. Requisitos para ejecutarla
+7. Cuentas de prueba para desarrollo
+8. Iniciar la aplicación
+9. Configuración de PostgreSQL
+10. Comprobación y diagnóstico
+11. Resumen del diseño
+
+## Descripción
+
+MundoEmprendedor es una aplicación web en desarrollo para acompañar proyectos y organizar algunas tareas de una futura plataforma financiera. Incluye una página de presentación, registro e inicio de sesión, administración de usuarios y herramientas básicas para funcionarios y cajeros.
+
+La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones, préstamos, depósitos a plazo fijo, saldos y un historial de operaciones. Las funciones financieras todavía son básicas: los préstamos y depósitos son registros administrativos, y los cambios de saldo son ajustes manuales; no se realizan transferencias ni cálculos de intereses o cuotas.
+
+## Qué ofrece la aplicación
+
+- **Presentación del proyecto:** una portada con el nombre, el mensaje principal y una descripción de la idea.
+- **Registro de clientes:** una persona puede solicitar una cuenta; queda pendiente hasta que un administrador la habilite.
+- **Inicio de sesión y perfil:** las personas habilitadas pueden ingresar y ver los roles asignados. También pueden cerrar sesión.
+- **Administración de accesos:** un administrador puede habilitar o deshabilitar usuarios, asignarles roles y crear roles nuevos.
+- **Herramientas para funcionarios y cajeros:** pueden registrar y administrar préstamos y depósitos a plazo fijo, y aplicar ajustes al saldo de clientes habilitados.
+- **Herramientas adicionales para funcionarios:** crear cuentas de cliente o cajero, administrar publicaciones de la pizarra y consultar el historial de operaciones.
+- **Navegación dentro de la página:** los enlaces llevan a la sección de propósito, al registro o al inicio de sesión.
+- **Diseño adaptable:** la distribución cambia para verse correctamente en pantallas pequeñas.
+- **Indicador de conexión:** muestra si la aplicación pudo realizar una consulta sencilla a PostgreSQL. La comprobación se hace al abrir la página y cada 30 segundos.
+- **Respuesta de estado en formato JSON:** el endpoint `/salud-db` informa si la conexión está disponible.
+
+### Límites actuales
+
+La aplicación no procesa pagos ni transferencias, no calcula intereses, vencimientos o cuotas, y no tiene recuperación o cambio de contraseña. Los importes todavía no están asociados a una moneda. Los roles nuevos no reciben permisos automáticamente; las funciones disponibles dependen de los roles que el sistema reconoce.
+
+Las tablas necesarias se crean cuando se inicia la aplicación y se conservan los datos existentes. La base puede empezar sin usuarios; para crear cuentas de prueba existe una opción de desarrollo descrita más adelante.
+
+## Cómo se usan las funciones principales
+
+### Ingresar y solicitar una cuenta
+
+1. Una persona puede solicitar una cuenta de cliente desde el enlace «Quiero ser cliente» de la portada.
+2. La cuenta queda pendiente hasta que un administrador la habilite y le asigne un rol.
+3. Cuando tiene acceso habilitado y un rol asignado, la persona puede iniciar sesión desde `/acceso`.
+4. Los usuarios con rol de funcionario o cajero habilitado pueden entrar a `/operaciones`. Algunas herramientas, como administrar la pizarra o crear usuarios, están disponibles solo para funcionarios.
+
+### Registrar una operación
+
+En `/operaciones`, los funcionarios y cajeros pueden agregar, editar y dar de baja registros de préstamos y depósitos a plazo fijo. Estos registros guardan un cliente, un monto y una descripción; por sí solos no mueven dinero.
+
+También pueden sumar o restar un importe del saldo de un cliente, indicando el motivo. Cada acción se guarda en el historial con quién la realizó y sus detalles. El funcionario puede consultar ese historial.
+
+### Comprobar la conexión con la base de datos
+
+1. El navegador carga la página principal.
+2. El código de la página consulta `/salud-db`.
+3. El servidor Java intenta conectarse a PostgreSQL usando la configuración del entorno.
+4. El servidor ejecuta `SELECT 1`, una consulta mínima que comprueba que la base responde.
+5. La página muestra el resultado: conectada o no disponible. Si la consulta falla, el detalle se escribe en el registro del servidor.
+
+## Tecnologías y conceptos técnicos
+
+Esta sección describe la función de cada tecnología dentro del proyecto y cómo se relacionan sus componentes.
+
+### Java: las instrucciones del servidor
+
+Java es el lenguaje en que están escritas algunas instrucciones que funcionan detrás de la página. En este proyecto, esas instrucciones comprueban si la aplicación puede comunicarse con la base de datos.
+
+### Servlet: quien atiende una consulta
+
+Un servlet es una parte del servidor que recibe una petición y devuelve una respuesta. Por ejemplo, cuando la página pregunta si la base de datos está disponible, `SaludDbServlet` recibe esa pregunta y responde con el resultado en `/salud-db`.
+
+### La página: JSP, HTML, CSS y JavaScript
+
+Estos nombres corresponden a distintas tareas necesarias para mostrar y actualizar la página:
+
+- **JSP** permite que el servidor entregue la página al navegador. `index.jsp` es el archivo que contiene la portada.
+- **HTML** ordena lo que aparece, como los títulos, textos y enlaces.
+- **CSS** define cómo se ve: colores, letras y distribución. También ayuda a que se acomode a pantallas pequeñas. En este proyecto, está en `estilos.css`.
+- **JavaScript** permite que la página vuelva a preguntar cada cierto tiempo si la base de datos responde y actualice el indicador que se ve en pantalla.
+
+### PostgreSQL: el lugar donde se guardan los datos
+
+PostgreSQL es un programa para guardar y consultar información. En este proyecto guarda usuarios, roles y datos de las funciones disponibles. Al iniciar, la aplicación prepara las tablas necesarias sin borrar los datos ya guardados. También comprueba periódicamente que puede comunicarse con la base.
+
+### JDBC: el puente entre Java y la base de datos
+
+JDBC es una herramienta que permite que un programa escrito en Java se comunique con una base de datos. El controlador incluido en el proyecto traduce esa comunicación para PostgreSQL. La aplicación la usa para hacer una consulta mínima y confirmar que la base responde.
+
+### Maven y archivo WAR: preparar la aplicación
+
+Maven organiza las dependencias y prepara la aplicación para ejecutarla. Como resultado, crea un archivo WAR, un paquete con los archivos de la aplicación que Tomcat puede ejecutar.
+
+### Tomcat: el programa que muestra la aplicación en la web
+
+Tomcat recibe la aplicación preparada en el archivo WAR y la pone en funcionamiento. Luego permite abrir la página desde el navegador, en este caso usando el puerto 8080.
+
+### Docker y Docker Compose: poner las piezas en marcha
+
+Docker permite ejecutar programas en espacios separados llamados contenedores. Cada contenedor incluye lo necesario para que un componente funcione. En este proyecto hay dos: uno para la aplicación y otro para la base de datos.
+
+Docker Compose es la herramienta que inicia y coordina esos contenedores. Se ocupa de poner primero en marcha la base de datos y luego la aplicación. Cuando ambos están funcionando, se puede abrir la web en `http://localhost:8080`.
+
+## Estructura del proyecto
+
+| Archivo o carpeta | Para qué sirve |
+|---|---|
+| `src/main/java/uy/mundoemprendedor/SaludDbServlet.java` | Endpoint que prueba la conexión con PostgreSQL y responde con JSON. |
+| `src/main/java/uy/mundoemprendedor/InicioAplicacion.java` | Prepara las tablas y los roles necesarios cuando se inicia la aplicación. |
+| `src/main/java/uy/mundoemprendedor/AccesoDatos.java` | Abre la conexión a la base de datos y prepara las tablas y contraseñas. |
+| `src/main/java/uy/mundoemprendedor/AccesoServlet.java` | Atiende el inicio y cierre de sesión y las tareas de administración de usuarios y roles. |
+| `src/main/java/uy/mundoemprendedor/RegistroServlet.java` | Recibe las solicitudes de registro de nuevos clientes. |
+| `src/main/java/uy/mundoemprendedor/OperacionesServlet.java` | Atiende las herramientas de funcionario y cajero. |
+| `src/main/webapp/index.jsp` | Página principal y comprobación periódica del estado de la base de datos. |
+| `src/main/webapp/estilos.css` | Apariencia visual y reglas para adaptar la página a pantallas pequeñas. |
+| `pom.xml` | Configuración de Maven, dependencias Java y empaquetado WAR. |
+| `Dockerfile` | Define cómo compilar la aplicación y crear la imagen que la ejecuta en Tomcat. |
+| `compose.yaml` | Define los servicios de la aplicación y PostgreSQL, sus variables, red y volumen. |
+| `README.md` | Instrucciones de inicio y explicación de las cuentas y funciones disponibles. |
+| `PAGES.md` | Lista las direcciones de la aplicación y quién puede acceder a cada una. |
+| `DEPLOY.md` | Explica cómo iniciar, detener y volver a desplegar la aplicación localmente. |
+| `.dockerignore` | Indica qué archivos se excluyen del contexto de construcción de Docker. |
+| `.gitignore` | Indica qué archivos locales o generados no debe seguir Git. |
+
+## Requisitos para ejecutarla
+
+- Docker Desktop instalado y en ejecución.
+- Acceso al puerto local 8080.
+
+Al ejecutar el proyecto con Docker Compose, Java, Maven y PostgreSQL funcionan dentro de los contenedores definidos para la aplicación.
+
+## Cuentas de prueba para desarrollo
+
+De forma opcional, se pueden crear cuentas de prueba al iniciar por primera vez con una base vacía. Para activarlo, agregar estas opciones al archivo `.env` antes de iniciar la aplicación:
+
+```dotenv
+DEV_SEED=true
+DEV_PASSWORD=una_clave_local_larga
+DEV_EMAIL_DOMAIN=ejemplo.local
+```
+
+La contraseña debe tener al menos 12 caracteres. Se crean cuentas de administrador, funcionario, auditor, cajero y cliente con direcciones como `admin@ejemplo.local`; todas usan la contraseña elegida. El dominio se puede cambiar. Esta opción es solo para desarrollo. Si las cuentas ya existen, cambiar la contraseña en `.env` no cambia sus contraseñas guardadas.
+
+## Iniciar la aplicación
+
+Desde la carpeta del proyecto, ejecutar:
+
+```bash
+docker compose up --build
+```
+
+La opción `--build` pide a Docker que construya la imagen de la aplicación. Cuando los servicios estén listos, abrir [http://localhost:8080](http://localhost:8080).
+
+Para detener los servicios, usar:
+
+```bash
+docker compose down
+```
+
+Los datos de PostgreSQL se guardan en el volumen de Docker `postgres_data`, por lo que detener los servicios no los elimina.
+
+## Configuración de PostgreSQL
+
+Compose usa estos valores predeterminados para desarrollo local:
+
+- Base de datos: `mundoemprendedor`
+- Usuario: `mundo`
+- Contraseña: `mundo_local`
+
+Se pueden cambiar antes del primer inicio creando un archivo local llamado `.env` en la carpeta del proyecto:
+
+```dotenv
+POSTGRES_DB=mundoemprendedor
+POSTGRES_USER=mundo
+POSTGRES_PASSWORD=una_clave_local
+```
+
+El servicio de la aplicación recibe los datos de conexión mediante `DB_URL`, `DB_USER` y `DB_PASSWORD`. La URL usa el nombre de servicio `db`, que Docker Compose resuelve dentro de su red.
+
+PostgreSQL aplica las variables de inicialización cuando crea por primera vez el contenido del volumen. Si se cambian después, el usuario y la contraseña ya guardados no se actualizan por sí solos. El puerto de PostgreSQL no se publica en la computadora; la conexión se realiza dentro de la red de Compose.
+
+Las credenciales predeterminadas son para desarrollo local, no para un despliegue público.
+
+## Comprobación y diagnóstico
+
+- **La página no abre:** verificar que Docker Desktop esté activo y que el puerto 8080 esté libre.
+- **El indicador muestra que la base no está disponible:** revisar que el servicio `db` esté iniciado y saludable, y que las variables de conexión coincidan con las usadas al crear el volumen.
+- **No se puede iniciar sesión:** verificar que la cuenta esté habilitada y tenga un rol asignado. Las cuentas creadas mediante el registro público necesitan que un administrador las habilite.
+- **No aparece una herramienta esperada:** revisar el rol de la cuenta. La administración de usuarios y la pizarra requieren el rol FUNCIONARIO; las operaciones generales están disponibles para FUNCIONARIO o CAJERO.
+- **Se necesita más detalle del error:** revisar los registros con `docker compose logs app` y `docker compose logs db`.
+- **La web tarda en reflejar el estado:** la página comprueba la conexión al cargarse y luego cada 30 segundos. También se puede recargar la página para iniciar una comprobación nueva.
+
+## Resumen del diseño
+
+El navegador presenta la interfaz y envía las solicitudes. El servidor Java gestiona el acceso y las operaciones, y PostgreSQL conserva la información. Docker Compose mantiene la aplicación y la base de datos funcionando como servicios separados. El proyecto sigue en desarrollo y sus funciones actuales no reemplazan un sistema bancario completo.
+
