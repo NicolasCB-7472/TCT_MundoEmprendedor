@@ -39,14 +39,13 @@ MundoEmprendedor es una aplicación web en desarrollo para acompañar proyectos 
 
 La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones, préstamos, depósitos a plazo fijo, saldos y un historial de operaciones. Las funciones financieras todavía son básicas: los préstamos y depósitos son registros administrativos, y los cambios de saldo son ajustes manuales; no se realizan transferencias ni cálculos de intereses o cuotas.
 
-**2. Qué ofrece la aplicación**
+**2. Que ofrece la aplicacion**
 
-- **Presentación del proyecto:** una portada con el nombre, el mensaje principal y una descripción de la idea.
+- **Pantalla inicial ( portada):** una portada con el nombre, el mensaje principal y una descripción de la idea.
 - **Registro de clientes:** una persona puede solicitar una cuenta; queda pendiente hasta que un administrador la habilite.
 - **Inicio de sesión y perfil:** las personas habilitadas pueden ingresar y ver los roles asignados. También pueden cerrar sesión.
 - **Administración de accesos:** un administrador puede habilitar o deshabilitar usuarios, asignarles roles y crear roles nuevos.
-- **Herramientas para funcionarios y cajeros:** pueden registrar y administrar préstamos y depósitos a plazo fijo, y aplicar ajustes al saldo de clientes habilitados.
-- **Herramientas adicionales para funcionarios:** crear cuentas de cliente o cajero, administrar publicaciones de la pizarra y consultar el historial de operaciones.
+- **Herramientas para funcionarios:** pueden registrar y administrar préstamos y depósitos a plazo fijo, y aplicar ajustes al saldo de clientes habilitados,crear cuentas de cliente o cajero, administrar publicaciones de la pizarra y consultar el historial de operaciones.
 - **Navegación dentro de la página:** los enlaces llevan a la sección de propósito, al registro o al inicio de sesión.
 - **Diseño adaptable:** la distribución cambia para verse correctamente en pantallas pequeñas.
 - **Indicador de conexión:** muestra si la aplicación pudo realizar una consulta sencilla a PostgreSQL. La comprobación se hace al abrir la página y cada 30 segundos.
