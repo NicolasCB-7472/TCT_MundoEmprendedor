@@ -45,6 +45,7 @@ La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones
 - **Registro de clientes:** una persona puede solicitar una cuenta; queda pendiente hasta que un administrador la habilite.
 - **Inicio de sesión y perfil:** las personas habilitadas pueden ingresar y ver los roles asignados. También pueden cerrar sesión.
 - **Administración de accesos:** un administrador puede habilitar o deshabilitar usuarios, asignarles roles y crear roles nuevos.
+- **Administración bancaria:** un administrador consulta clientes, funcionarios, cuentas y movimientos, y puede bloquear usuarios, cuentas por moneda y transacciones para revisión.
 - **Herramientas para funcionarios:** pueden registrar y administrar préstamos y depósitos a plazo fijo, y aplicar ajustes al saldo de clientes habilitados,crear cuentas de cliente o cajero, administrar publicaciones de la pizarra y consultar el historial de operaciones.
 - **Navegación dentro de la página:** los enlaces llevan a la sección de propósito, al registro o al inicio de sesión.
 - **Diseño adaptable:** la distribución cambia para verse correctamente en pantallas pequeñas.
@@ -86,7 +87,7 @@ La aplicación reconoce los perfiles Administrador, Funcionario, Cajero, Cliente
 
 **3.4.1. Administrador**
 
-Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. Los cambios de acceso quedan registrados. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente. La parametrización de transacciones todavía no está disponible.
+Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. En `/administracion` también consulta clientes, funcionarios, cuentas en UYU/USD/eGC y todos los movimientos, y puede bloquear o desbloquear usuarios y cuentas. Bloquear una cuenta impide nuevas operaciones con esa moneda. Puede bloquear un movimiento para revisión, pero esa marca no revierte operaciones ya ejecutadas. Los cambios quedan registrados en los asientos. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente.
 
 **3.4.2. Funcionario**
 
@@ -104,11 +105,11 @@ Desde la portada, una persona puede solicitar el registro de una cuenta de usuar
 
 **3.4.5. Auditor**
 
-El rol AUDITOR existe y puede asignarse a un usuario, pero todavía no hay herramientas específicas para ese perfil. No se puede consultar desde la aplicación la lista de clientes, cajeros y funcionarios, todas las transacciones o cuentas; tampoco se pueden bloquear usuarios, cuentas o transacciones.
+El rol AUDITOR existe y puede asignarse a un usuario, pero todavía no hay herramientas específicas para ese perfil. La consulta de clientes, funcionarios, cuentas y movimientos, así como los bloqueos, está reservada al administrador.
 
 **3.4.6. Funciones generales**
 
-Todos los perfiles pueden iniciar sesión cuando el usuario está habilitado y tiene al menos un rol asignado, y pueden cerrar sesión. La aplicación no ofrece todavía parametrización de transacciones, conversiones de divisas ni funciones para bloquear cuentas o transacciones.
+Todos los perfiles pueden iniciar sesión cuando el usuario está habilitado y tiene al menos un rol asignado, y pueden cerrar sesión. La aplicación permite marcar movimientos como bloqueados para revisión; no revierte los saldos ni cancela operaciones históricas.
 
 **4. Tecnologías y conceptos técnicos**
 
@@ -163,6 +164,7 @@ Docker Compose es la herramienta que inicia y coordina esos contenedores. Se ocu
 | `src/main/java/uy/mundoemprendedor/AccesoServlet.java` | Atiende el inicio y cierre de sesión y las tareas de administración de usuarios y roles. |
 | `src/main/java/uy/mundoemprendedor/RegistroServlet.java` | Recibe las solicitudes de registro de nuevos clientes. |
 | `src/main/java/uy/mundoemprendedor/OperacionesServlet.java` | Atiende las herramientas de funcionario y cajero. |
+| `src/main/java/uy/mundoemprendedor/AdministracionServlet.java` | Permite al administrador consultar personas, cuentas y movimientos, y gestionar bloqueos. |
 | `src/main/webapp/index.jsp` | Página principal y comprobación periódica del estado de la base de datos. |
 | `src/main/webapp/estilos.css` | Apariencia visual y reglas para adaptar la página a pantallas pequeñas. |
 | `pom.xml` | Configuración de Maven, dependencias Java y empaquetado WAR. |

@@ -8,6 +8,7 @@ final class Navegacion {
         enlace(w, "acceso", "👤 Mi perfil", actual);
         if (banca) enlace(w, "banca", "🏦 Banca", actual);
         if (operaciones) enlace(w, "operaciones", "📋 Operaciones", actual);
+        if (admin) enlace(w, "administracion", "🛡️ Administración", actual);
         if (admin) enlace(w, "integraciones", "🔗 Integraciones", actual);
         w.print("</nav>");
     }
