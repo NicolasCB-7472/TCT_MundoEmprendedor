@@ -14,3 +14,63 @@
 
 /* Registro y cierre del panel */
 .registro-layout{align-items:start}.registro-layout .login-intro{position:sticky;top:45px}.registro-layout .login-intro h1{margin-top:22px}.registro .aviso{margin-top:20px;font-size:13px}.registro .login-footer a{float:right;color:var(--green);font-weight:700;text-decoration:none}.registro-link{margin-top:28px}.admin-cierre{margin-top:24px;padding:25px 38px;border-radius:16px;background:#e9f0de;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden}.admin-cierre h2{font-size:28px;letter-spacing:-1px;margin:12px 0}.admin-cierre p{font-size:13px;margin:0}.admin-cierre svg{width:200px;height:auto;flex:none}@media(max-width:760px){.registro-layout .login-intro{position:static}.registro-layout .login-art{display:none}.admin-cierre{padding:25px}.admin-cierre svg{width:120px}.admin-cierre h2{font-size:24px}}@media(max-width:400px){.admin-cierre svg{width:85px}.admin-cierre h2{font-size:21px}}
+
+/* Navegación e integraciones */
+.navegacion{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0;padding:8px;background:#e9f0de;border-radius:12px}.navegacion a{padding:11px 15px;border-radius:8px;color:var(--green);text-decoration:none;font-size:14px;font-weight:700}.navegacion a:hover,.navegacion a[aria-current=page]{background:#fff;box-shadow:0 2px 8px #234a3010}.integraciones-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:28px}.integracion-card{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px;background:white;border:1px solid #e1ebdb;border-radius:16px;box-shadow:0 12px 35px #234a300b}.integracion-card strong{font-family:Manrope,sans-serif;font-size:18px}.integracion-icon{font-size:32px}.integracion-estado{background:#e9f0de;color:#527354;padding:6px 10px;border-radius:20px;font-size:12px}
+
+/* Identidad visual para el espacio de trabajo */
+.navegacion{background:#edf4e5;border:1px solid #dcead4;gap:10px;padding:10px;border-radius:16px}.navegacion a{display:inline-flex;align-items:center;gap:8px;padding:13px 19px;border:1px solid transparent;border-radius:11px;transition:background .18s,box-shadow .18s,transform .18s}.navegacion a:hover{background:#fff;transform:translateY(-2px);box-shadow:0 5px 14px #234a3018}.navegacion a[aria-current=page]{background:#164e3b;color:#fff;box-shadow:0 5px 14px #164e3b30}.navegacion a:focus-visible,.acceso a.button:focus-visible,.acceso button:focus-visible{outline:3px solid #92b95e;outline-offset:3px}.acceso a.button{gap:10px;box-shadow:0 7px 18px #164e3b20;transition:transform .18s,box-shadow .18s}.acceso a.button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #164e3b30}.acceso button.integracion-card{width:100%;min-height:190px;text-align:left;cursor:default;opacity:1;padding:26px;border:1px solid #dce8d8;border-radius:18px;color:var(--ink);background:linear-gradient(145deg,#fff,#f3f8ed);box-shadow:0 12px 35px #234a300d}.integracion-card .integracion-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#e1efce;font-size:28px}.integracion-card strong{font-size:17px}.integracion-estado{margin-top:auto;letter-spacing:.1px}@media(max-width:600px){.navegacion{gap:6px}.navegacion a{flex:1 1 auto;justify-content:center;padding:11px;font-size:13px}}@media(prefers-reduced-motion:reduce){.navegacion a,.acceso a.button{transition:none}}
+
+/* Navegación y espacio entre integraciones */
+.navegacion{
+  gap:12px;
+  padding:12px;
+  margin:30px 0 38px;
+  border:1px solid #d9e8ce;
+  border-radius:20px;
+  background:linear-gradient(120deg,#f1f7e9,#e2efdc);
+  box-shadow:0 12px 28px #234a300c,inset 0 1px 0 #ffffffc9;
+}
+.navegacion a{
+  position:relative;
+  min-height:50px;
+  padding:14px 21px;
+  border-radius:13px;
+  color:#345b43;
+  letter-spacing:.1px;
+}
+.navegacion a:hover{border-color:#deead7;background:#ffffffc9}
+.navegacion a[aria-current=page]{
+  background:linear-gradient(135deg,#23674c,#164e3b);
+  border-color:#164e3b;
+  box-shadow:0 7px 17px #164e3b38,inset 0 1px 0 #ffffff29;
+}
+.navegacion a[aria-current=page]:hover{color:#fff}
+.integraciones-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:28px;
+  margin:36px 0 24px;
+  padding:4px;
+}
+.acceso button.integracion-card{
+  min-height:210px;
+  padding:30px;
+  gap:19px;
+  border-radius:20px;
+  box-shadow:0 14px 36px #234a3010,inset 0 1px 0 #fff;
+}
+.integracion-estado{line-height:1.4}
+@media(max-width:600px){
+  .navegacion{gap:8px;margin:24px 0 30px;padding:9px}
+  .navegacion a{min-height:46px;padding:11px 12px}
+  .integraciones-grid{gap:20px;margin-top:28px}
+}
+
+/* Formularios de préstamos y depósitos */
+.producto-form{margin:22px 0 28px;padding:24px;background:#f6faf2;border:1px solid #dfebd8;border-radius:16px}
+.producto-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+.producto-form label{min-width:0}.producto-form .button{margin-top:5px}
+.producto-panel .usuario{margin-top:14px;grid-template-columns:minmax(0,1fr) auto}
+.producto-panel .usuario>strong{grid-column:1/-1}
+.producto-panel .producto-edicion{margin:0;min-width:0}
+@media(max-width:700px){.producto-campos{grid-template-columns:1fr}.producto-form{padding:18px}.producto-panel .usuario{grid-template-columns:1fr}}

@@ -11,5 +11,6 @@ Con la aplicación iniciada mediante Docker Compose, la dirección base es [http
 | [ /salud-db ](http://localhost:8080/salud-db) | Público | Devuelve el estado de la conexión con la base de datos en formato JSON. |
 
 | [ /operaciones ](http://localhost:8080/operaciones) | Funcionario o cajero habilitado | Gestión de préstamos, DPF y ajustes; el funcionario también gestiona usuarios y pizarra y consulta los asientos. |
+| [ /banca ](http://localhost:8080/banca) | Cliente, funcionario o administrador habilitado | Saldos, solicitudes, depósitos, transferencias, conversiones e historial del cliente; fiscalización para administrador y cotizaciones y revisión de solicitudes para funcionario. |
 
 Para configurar las cuentas de desarrollo y conocer cómo iniciar la aplicación, consultá el [README](README.md).
