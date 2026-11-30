@@ -87,7 +87,7 @@ La aplicación reconoce los perfiles Administrador, Funcionario, Cajero, Cliente
 
 **3.4.1. Administrador**
 
-Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. En `/administracion` también consulta clientes, funcionarios, cuentas en UYU/USD/eGC y todos los movimientos, y puede bloquear o desbloquear usuarios y cuentas. Bloquear una cuenta impide nuevas operaciones con esa moneda. Puede bloquear un movimiento para revisión, pero esa marca no revierte operaciones ya ejecutadas. Los cambios quedan registrados en los asientos. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente.
+Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. En `/administracion` también consulta clientes, cajeros, funcionarios, cuentas en UYU/USD/eGC y movimientos de clientes, y puede bloquear o desbloquear usuarios y cuentas. Bloquear una cuenta impide nuevas operaciones con esa moneda. Puede bloquear un movimiento para revisión, pero esa marca no revierte operaciones ya ejecutadas. Los cambios de acceso quedan en `auditoria_acceso` y los de cuentas y movimientos en `asientos`. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente.
 
 **3.4.2. Funcionario**
 
@@ -105,7 +105,7 @@ Desde la portada, una persona puede solicitar el registro de una cuenta de usuar
 
 **3.4.5. Auditor**
 
-El rol AUDITOR existe y puede asignarse a un usuario, pero todavía no hay herramientas específicas para ese perfil. La consulta de clientes, funcionarios, cuentas y movimientos, así como los bloqueos, está reservada al administrador.
+El auditor habilitado accede a `/auditoria` para consultar clientes, cajeros y funcionarios, sus cuentas por moneda y los movimientos de clientes. Puede bloquear o desbloquear usuarios y cuentas y marcar movimientos para revisión. La marca de un movimiento ya ejecutado no cancela ni revierte sus efectos. Los usuarios pendientes de registro deben ser habilitados por un administrador. Los cambios de acceso quedan en `auditoria_acceso` y los de cuentas y movimientos en `asientos`.
 
 **3.4.6. Funciones generales**
 
