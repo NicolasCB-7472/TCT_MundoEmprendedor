@@ -26,7 +26,7 @@ public class OperacionesServlet extends HttpServlet {
     }
     private static BigDecimal aplicarProducto(Connection c,long cliente,String tipo,BigDecimal monto) throws SQLException {
         BigDecimal cambio=tipo.equals("dpf")?monto.negate():monto;
-        try(PreparedStatement p=c.prepareStatement("UPDATE cuentas SET saldo=saldo+? WHERE cliente_id=? AND (? >= 0 OR saldo >= ?) RETURNING saldo")) {
+        try(PreparedStatement p=c.prepareStatement("UPDATE cuentas SET saldo=saldo+? WHERE cliente_id=? AND NOT bloqueada AND (? >= 0 OR saldo >= ?) RETURNING saldo")) {
             p.setBigDecimal(1,cambio); p.setLong(2,cliente); p.setBigDecimal(3,cambio); p.setBigDecimal(4,monto);
             try(ResultSet rs=p.executeQuery()) { if(!rs.next()) throw new IllegalArgumentException("Cuenta inexistente o saldo insuficiente"); return rs.getBigDecimal(1); }
         }
@@ -60,7 +60,7 @@ public class OperacionesServlet extends HttpServlet {
             if(!funcionario) { s.sendError(403); return; }
             PrintWriter w=s.getWriter();
             w.print("<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Operaciones | MundoEmprendedor</title><link rel='stylesheet' href='estilos.css'></head><body><main class='acceso wrap'><h1>Operaciones</h1>");
-            Navegacion.mostrar(w,true,true,rol(c,actor,"ADMIN"),"operaciones");
+            Navegacion.mostrar(w,true,true,rol(c,actor,"ADMIN"),rol(c,actor,"AUDITOR"),"operaciones");
             if("ok".equals(campo(r,"mensaje"))) w.print("<p class='aviso' role='status'>Operación guardada.</p>");
             if("invalido".equals(campo(r,"mensaje"))) w.print("<p class='aviso' role='alert'>No se pudo guardar. Revisá los datos, el saldo del cliente y que el registro siga activo.</p>");
             for(String tipo:new String[]{"prestamos","dpf"}) {
@@ -86,7 +86,7 @@ public class OperacionesServlet extends HttpServlet {
                 String detalle;
                 if(a.equals("ajuste")) {
                     long id=numero(r,"cliente"); cliente(c,id); BigDecimal monto=dinero(r,"monto",false); String motivo=texto(r,"detalle",500);
-                    try(PreparedStatement p=c.prepareStatement("INSERT INTO cuentas(cliente_id,saldo) VALUES (?,?) ON CONFLICT(cliente_id) DO UPDATE SET saldo=cuentas.saldo+EXCLUDED.saldo RETURNING saldo")) { p.setLong(1,id); p.setBigDecimal(2,monto); try(ResultSet rs=p.executeQuery()) { rs.next(); detalle="Cliente "+id+", ajuste "+monto.toPlainString()+", saldo resultante "+rs.getBigDecimal(1).toPlainString()+", motivo: "+motivo; } }
+                    try(PreparedStatement p=c.prepareStatement("INSERT INTO cuentas(cliente_id,saldo) VALUES (?,?) ON CONFLICT(cliente_id) DO UPDATE SET saldo=cuentas.saldo+EXCLUDED.saldo WHERE NOT cuentas.bloqueada RETURNING saldo")) { p.setLong(1,id); p.setBigDecimal(2,monto); try(ResultSet rs=p.executeQuery()) { if(!rs.next()) throw new IllegalArgumentException("La cuenta está bloqueada"); detalle="Cliente "+id+", ajuste "+monto.toPlainString()+", saldo resultante "+rs.getBigDecimal(1).toPlainString()+", motivo: "+motivo; } }
                     try(PreparedStatement p=c.prepareStatement("INSERT INTO movimientos_cliente(cliente_id,tipo,detalle) VALUES (?,'AJUSTE',?)")) { p.setLong(1,id); p.setString(2,detalle+" UYU"); p.executeUpdate(); }
                 } else if(a.equals("crear")||a.equals("editar")||a.equals("eliminar")) {
                     String tipo=campo(r,"tipo"); if(!tipo.equals("prestamos")&&!tipo.equals("dpf")) throw new IllegalArgumentException();
