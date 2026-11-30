@@ -9,7 +9,7 @@ import java.security.MessageDigest;
 import java.sql.*;
 import java.util.Set;
 
-@WebServlet("/administracion")
+@WebServlet({"/administracion", "/auditoria"})
 public class AdministracionServlet extends HttpServlet {
     private static String campo(HttpServletRequest r, String nombre) {
         String valor = r.getParameter(nombre);
@@ -33,8 +33,8 @@ public class AdministracionServlet extends HttpServlet {
         }
     }
 
-    private static boolean administrador(Connection c, long id) throws SQLException {
-        return rol(c, id, "ADMIN");
+    private static boolean autorizado(Connection c, long id, boolean auditoria) throws SQLException {
+        return rol(c, id, "ADMIN") || (auditoria && rol(c, id, "AUDITOR"));
     }
 
     private static void asiento(Connection c, long actor, String accion, String detalle) throws SQLException {
@@ -43,6 +43,15 @@ public class AdministracionServlet extends HttpServlet {
             p.setLong(1, actor);
             p.setString(2, accion);
             p.setString(3, detalle);
+            p.executeUpdate();
+        }
+    }
+
+    private static void auditarAcceso(Connection c, long actor, String detalle) throws SQLException {
+        try (PreparedStatement p = c.prepareStatement(
+                "INSERT INTO auditoria_acceso(actor_id,accion,detalle) VALUES (?,'HABILITACION',?)")) {
+            p.setLong(1, actor);
+            p.setString(2, detalle);
             p.executeUpdate();
         }
     }
@@ -63,7 +72,7 @@ public class AdministracionServlet extends HttpServlet {
             throws SQLException {
         w.print("<section class='panel'><h2>" + titulo + "</h2><div class='usuarios'>");
         try (PreparedStatement p = c.prepareStatement(
-                "SELECT u.id,u.nombre,u.correo,u.habilitado " +
+                "SELECT u.id,u.nombre,u.correo,u.habilitado,u.pendiente " +
                         "FROM usuarios u JOIN usuario_rol ur ON ur.usuario_id=u.id " +
                         "JOIN roles r ON r.id=ur.rol_id WHERE r.nombre=? ORDER BY u.nombre,u.id")) {
             p.setString(1, rol);
@@ -71,10 +80,11 @@ public class AdministracionServlet extends HttpServlet {
                 while (rs.next()) {
                     long id = rs.getLong(1);
                     boolean habilitado = rs.getBoolean(4);
+                    boolean pendiente = rs.getBoolean(5);
                     w.print("<article class='usuario'><div><strong>" + escapar(rs.getString(2)) +
                             "</strong><p>" + escapar(rs.getString(3)) + " · " +
-                            (habilitado ? "Habilitado" : "Bloqueado") + "</p></div>");
-                    if (id != actor) {
+                            (pendiente ? "Pendiente de habilitación" : habilitado ? "Habilitado" : "Bloqueado") + "</p></div>");
+                    if (id != actor && !pendiente) {
                         w.print("<form method='post'>" + ocultos(csrf, "usuario") +
                                 "<input type='hidden' name='id' value='" + id + "'>" +
                                 "<input type='hidden' name='bloqueado' value='" + habilitado + "'>" +
@@ -98,23 +108,27 @@ public class AdministracionServlet extends HttpServlet {
             return;
         }
         try (Connection c = AccesoDatos.conectar()) {
-            if (!administrador(c, actor)) {
+            boolean auditoria = r.getServletPath().equals("/auditoria");
+            if (!autorizado(c, actor, auditoria)) {
                 s.sendError(403);
                 return;
             }
             PrintWriter w = s.getWriter();
             w.print("<!doctype html><html lang='es'><head><meta charset='utf-8'>" +
                     "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
-                    "<title>Administración | MundoEmprendedor</title>" +
+                    "<title>" + (auditoria ? "Auditoría" : "Administración") + " | MundoEmprendedor</title>" +
                     "<link rel='stylesheet' href='estilos.css'></head><body>" +
-                    "<main class='acceso wrap'><h1>Administración</h1>");
-            Navegacion.mostrar(w, true, rol(c, actor, "FUNCIONARIO"), true, "administracion");
+                    "<main class='acceso wrap'><h1>" + (auditoria ? "Auditoría" : "Administración") + "</h1>");
+            boolean admin = rol(c, actor, "ADMIN"), funcionario = rol(c, actor, "FUNCIONARIO");
+            Navegacion.mostrar(w, admin || funcionario || rol(c, actor, "CLIENTE"), funcionario,
+                    admin, rol(c, actor, "AUDITOR"), auditoria ? "auditoria" : "administracion");
             switch (campo(r, "mensaje")) {
                 case "ok" -> w.print("<p class='aviso' role='status'>El cambio se guardó correctamente.</p>");
                 case "invalido" -> w.print("<p class='aviso' role='alert'>No se pudo guardar el cambio. Revisá el registro seleccionado.</p>");
                 default -> { }
             }
             personas(c, w, csrf, actor, "CLIENTE", "Clientes");
+            personas(c, w, csrf, actor, "CAJERO", "Cajeros");
             personas(c, w, csrf, actor, "FUNCIONARIO", "Funcionarios");
 
             w.print("<section class='panel'><h2>Cuentas</h2><p>Bloquear una cuenta impide operar con esa moneda. "
@@ -178,7 +192,8 @@ public class AdministracionServlet extends HttpServlet {
             return;
         }
         try (Connection c = AccesoDatos.conectar()) {
-            if (!administrador(c, actor)) {
+            boolean auditoria = r.getServletPath().equals("/auditoria");
+            if (!autorizado(c, actor, auditoria)) {
                 s.sendError(403);
                 return;
             }
@@ -195,7 +210,9 @@ public class AdministracionServlet extends HttpServlet {
                 if (accion.equals("usuario")) {
                     if (!bloquear || id != actor) {
                         try (PreparedStatement p = c.prepareStatement(
-                                "UPDATE usuarios SET habilitado=?,pendiente=FALSE WHERE id=? AND habilitado<>?")) {
+                                "UPDATE usuarios SET habilitado=? WHERE id=? AND NOT pendiente AND habilitado<>? " +
+                                        "AND EXISTS (SELECT 1 FROM usuario_rol ur JOIN roles r ON r.id=ur.rol_id " +
+                                        "WHERE ur.usuario_id=usuarios.id AND r.nombre IN ('CLIENTE','CAJERO','FUNCIONARIO'))")) {
                             p.setBoolean(1, !bloquear);
                             p.setLong(2, id);
                             p.setBoolean(3, !bloquear);
@@ -204,8 +221,8 @@ public class AdministracionServlet extends HttpServlet {
                     } else {
                         throw new IllegalArgumentException();
                     }
-                    detalle = "Usuario " + id + ", bloqueado: " + bloquear;
-                    asiento(c, actor, "BLOQUEAR_USUARIO", detalle);
+                    detalle = "Usuario " + id + ", habilitado: " + !bloquear;
+                    auditarAcceso(c, actor, detalle);
                 } else if (accion.equals("cuenta")) {
                     String moneda = campo(r, "moneda");
                     if (!moneda.equals("UYU") && !Set.of("USD", "EGC").contains(moneda)) {
@@ -222,7 +239,7 @@ public class AdministracionServlet extends HttpServlet {
                             p.setString(3, moneda);
                             estadoParam = 4;
                         }
-                        p.setBoolean(estadoParam, !bloquear);
+                        p.setBoolean(estadoParam, bloquear);
                         if (p.executeUpdate() != 1) throw new IllegalArgumentException();
                     }
                     detalle = "Cliente " + id + ", cuenta " + moneda + ", bloqueada: " + bloquear;
@@ -243,11 +260,11 @@ public class AdministracionServlet extends HttpServlet {
                     return;
                 }
                 c.commit();
-                s.sendRedirect(r.getContextPath() + "/administracion?mensaje=ok");
+                s.sendRedirect(r.getContextPath() + r.getServletPath() + "?mensaje=ok");
             } catch (IllegalArgumentException | SQLException ex) {
                 c.rollback();
                 getServletContext().log("Cambio administrativo rechazado", ex);
-                s.sendRedirect(r.getContextPath() + "/administracion?mensaje=invalido");
+                s.sendRedirect(r.getContextPath() + r.getServletPath() + "?mensaje=invalido");
             }
         } catch (Exception ex) {
             getServletContext().log("Error al procesar administración", ex);

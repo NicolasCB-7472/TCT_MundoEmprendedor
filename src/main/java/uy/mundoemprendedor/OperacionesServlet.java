@@ -60,7 +60,7 @@ public class OperacionesServlet extends HttpServlet {
             if(!funcionario) { s.sendError(403); return; }
             PrintWriter w=s.getWriter();
             w.print("<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Operaciones | MundoEmprendedor</title><link rel='stylesheet' href='estilos.css'></head><body><main class='acceso wrap'><h1>Operaciones</h1>");
-            Navegacion.mostrar(w,true,true,rol(c,actor,"ADMIN"),"operaciones");
+            Navegacion.mostrar(w,true,true,rol(c,actor,"ADMIN"),rol(c,actor,"AUDITOR"),"operaciones");
             if("ok".equals(campo(r,"mensaje"))) w.print("<p class='aviso' role='status'>Operación guardada.</p>");
             if("invalido".equals(campo(r,"mensaje"))) w.print("<p class='aviso' role='alert'>No se pudo guardar. Revisá los datos, el saldo del cliente y que el registro siga activo.</p>");
             for(String tipo:new String[]{"prestamos","dpf"}) {
