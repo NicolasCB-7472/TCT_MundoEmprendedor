@@ -35,9 +35,9 @@
 
 **1. Descripción**
 
-MundoEmprendedor es una aplicación web en desarrollo para acompañar proyectos y organizar algunas tareas de una futura plataforma financiera. Incluye una página de presentación, registro e inicio de sesión, administración de usuarios y herramientas básicas para funcionarios y cajeros.
+MundoEmprendedor es una aplicación web en desarrollo para acompañar proyectos y organizar algunas tareas de una futura plataforma financiera. Incluye una página de presentación, registro e inicio de sesión, administración de usuarios, banca para clientes, herramientas para funcionarios y cajeros, y consulta y control para auditores y administradores.
 
-La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones, préstamos, depósitos a plazo fijo, saldos y un historial de operaciones. Las funciones financieras todavía son básicas: los préstamos y depósitos son registros administrativos, y los cambios de saldo son ajustes manuales; no se realizan transferencias ni cálculos de intereses o cuotas.
+La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones, préstamos, depósitos a plazo fijo, saldos y un historial de operaciones. Las funciones financieras todavía son básicas: los préstamos y depósitos son registros administrativos y los cambios de saldo hechos por el personal son ajustes manuales. Los clientes pueden operar en UYU, USD y eGC desde Banca, pero no se calculan intereses ni cuotas.
 
 **2. Que ofrece la aplicacion**
 
@@ -46,6 +46,9 @@ La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones
 - **Inicio de sesión y perfil:** las personas habilitadas pueden ingresar y ver los roles asignados. También pueden cerrar sesión.
 - **Administración de accesos:** un administrador puede habilitar o deshabilitar usuarios, asignarles roles y crear roles nuevos.
 - **Administración bancaria:** un administrador consulta clientes, funcionarios, cuentas y movimientos, y puede bloquear usuarios, cuentas por moneda y transacciones para revisión.
+- **Banca de clientes:** en `/banca`, el cliente consulta sus saldos en UYU, USD y eGC, deposita, transfiere a otro cliente por correo, convierte entre monedas, solicita préstamos y depósitos a plazo fijo y revisa su historial. El funcionario carga las cotizaciones y revisa las solicitudes pendientes.
+- **Auditoría:** en `/auditoria`, el auditor consulta personas, cuentas y movimientos, y puede bloquear usuarios y cuentas o marcar movimientos para revisión.
+- **Integraciones:** en `/integraciones`, el administrador ve un panel demostrativo de sistemas externos, sin conexión real.
 - **Herramientas para funcionarios:** pueden registrar y administrar préstamos y depósitos a plazo fijo, y aplicar ajustes al saldo de clientes habilitados,crear cuentas de cliente o cajero, administrar publicaciones de la pizarra y consultar el historial de operaciones.
 - **Navegación dentro de la página:** los enlaces llevan a la sección de propósito, al registro o al inicio de sesión.
 - **Diseño adaptable:** la distribución cambia para verse correctamente en pantallas pequeñas.
@@ -54,7 +57,7 @@ La aplicación crea y utiliza tablas para guardar usuarios, roles, publicaciones
 
 **2.1. Límites actuales**
 
-La aplicación no procesa pagos ni transferencias, no calcula intereses, vencimientos o cuotas, y no tiene recuperación o cambio de contraseña. Los importes todavía no están asociados a una moneda. Los roles nuevos no reciben permisos automáticamente; las funciones disponibles dependen de los roles que el sistema reconoce.
+La aplicación no procesa pagos con dinero real, no calcula intereses, vencimientos o cuotas, y no tiene recuperación o cambio de contraseña. Las cotizaciones se ingresan manualmente y no representan valores reales. Los préstamos y depósitos a plazo fijo se registran en UYU. Las integraciones externas son solo demostrativas. Los roles nuevos no reciben permisos automáticamente; las funciones disponibles dependen de los roles que el sistema reconoce.
 
 Las tablas necesarias se crean cuando se inicia la aplicación y se conservan los datos existentes. La base puede empezar sin usuarios; para crear cuentas de prueba existe una opción de desarrollo descrita más adelante.
 
@@ -87,13 +90,13 @@ La aplicación reconoce los perfiles Administrador, Funcionario, Cajero, Cliente
 
 **3.4.1. Administrador**
 
-Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. En `/administracion` también consulta clientes, cajeros, funcionarios, cuentas en UYU/USD/eGC y movimientos de clientes, y puede bloquear o desbloquear usuarios y cuentas. Bloquear una cuenta impide nuevas operaciones con esa moneda. Puede bloquear un movimiento para revisión, pero esa marca no revierte operaciones ya ejecutadas. Los cambios de acceso quedan en `auditoria_acceso` y los de cuentas y movimientos en `asientos`. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente.
+Desde su perfil, el administrador puede crear roles, asignarlos a usuarios y habilitar o deshabilitar usuarios. En `/administracion` también consulta clientes, cajeros, funcionarios, cuentas en UYU/USD/eGC y movimientos de clientes, y puede bloquear o desbloquear usuarios y cuentas. Bloquear una cuenta impide nuevas operaciones con esa moneda. Puede bloquear un movimiento para revisión, pero esa marca no revierte operaciones ya ejecutadas. Los cambios de acceso quedan en `auditoria_acceso` y los de cuentas y movimientos en `asientos`. En `/banca` configura los umbrales de autoaprobación (de 100 a 50.000 UYU para depósitos y de 1.000 a 50.000 UYU para préstamos) y en `/integraciones` ve un panel demostrativo sin conexión real. Crear un rol nuevo no configura permisos ni agrega funciones automáticamente.
 
 **3.4.2. Funcionario**
 
 En `/operaciones`, el funcionario puede crear cuentas habilitadas de cliente o cajero, administrar las publicaciones de la pizarra (crear, editar y retirar), gestionar registros de préstamos y depósitos a plazo fijo, ajustar saldos de clientes habilitados y consultar el historial de operaciones hechas por funcionarios y cajeros.
 
-Los registros de préstamos y depósitos son administrativos: permiten guardar y actualizar un monto y una descripción, pero no representan una solicitud del cliente ni un desembolso o depósito real.
+Los registros de préstamos y depósitos son administrativos: permiten guardar y actualizar un monto y una descripción, pero no representan un desembolso o depósito real. En `/banca`, el funcionario también define las cotizaciones del USD y del eGC en UYU y aprueba o rechaza las solicitudes de clientes que superan el umbral de autoaprobación.
 
 **3.4.3. Cajero**
 
@@ -101,7 +104,16 @@ En `/operaciones`, el cajero puede crear, consultar, editar y dar de baja regist
 
 **3.4.4. Cliente**
 
-Desde la portada, una persona puede solicitar el registro de una cuenta de usuario como cliente. La cuenta queda pendiente hasta que un administrador la habilite. Esto no crea una cuenta financiera. Actualmente, el cliente no tiene una pantalla para pedir préstamos o depósitos a plazo fijo, modificar su saldo, convertir divisas ni consultar un historial propio de transacciones.
+Desde la portada, una persona puede solicitar el registro como cliente; la cuenta queda pendiente hasta que un administrador la habilite. Una vez habilitado, el cliente accede a `/banca`, donde puede:
+
+- consultar sus saldos en UYU, USD y eGC;
+- depositar efectivo en UYU o USD, y depositar eGC;
+- transferir a otro cliente indicando su correo;
+- convertir entre monedas, una vez que un funcionario haya cargado las cotizaciones;
+- solicitar préstamos y depósitos a plazo fijo, expresados en UYU;
+- consultar y filtrar su historial de movimientos y solicitudes.
+
+Las transferencias y conversiones requieren saldo suficiente. Cada cliente recibe una única bonificación inicial de 100 eGC. Las solicitudes iguales o inferiores al umbral que fija el administrador se aprueban automáticamente (valores iniciales: 100 UYU para depósitos y 1.000 UYU para préstamos); las superiores quedan pendientes de revisión por un funcionario. Aprobar una solicitud crea el registro administrativo habitual, sin alterar el saldo.
 
 **3.4.5. Auditor**
 
@@ -109,7 +121,7 @@ El auditor habilitado accede a `/auditoria` para consultar clientes, cajeros y f
 
 **3.4.6. Funciones generales**
 
-Todos los perfiles pueden iniciar sesión cuando el usuario está habilitado y tiene al menos un rol asignado, y pueden cerrar sesión. La aplicación permite marcar movimientos como bloqueados para revisión; no revierte los saldos ni cancela operaciones históricas.
+Todos los perfiles pueden iniciar sesión cuando el usuario está habilitado y tiene al menos un rol asignado, y pueden cerrar sesión. La barra de navegación muestra solo los accesos permitidos para el perfil. La aplicación permite marcar movimientos como bloqueados para revisión; no revierte los saldos ni cancela operaciones históricas.
 
 **4. Tecnologías y conceptos técnicos**
 
@@ -164,7 +176,10 @@ Docker Compose es la herramienta que inicia y coordina esos contenedores. Se ocu
 | `src/main/java/uy/mundoemprendedor/AccesoServlet.java` | Atiende el inicio y cierre de sesión y las tareas de administración de usuarios y roles. |
 | `src/main/java/uy/mundoemprendedor/RegistroServlet.java` | Recibe las solicitudes de registro de nuevos clientes. |
 | `src/main/java/uy/mundoemprendedor/OperacionesServlet.java` | Atiende las herramientas de funcionario y cajero. |
-| `src/main/java/uy/mundoemprendedor/AdministracionServlet.java` | Permite al administrador consultar personas, cuentas y movimientos, y gestionar bloqueos. |
+| `src/main/java/uy/mundoemprendedor/AdministracionServlet.java` | Atiende `/administracion` y `/auditoria`: consulta de personas, cuentas y movimientos, y gestión de bloqueos. |
+| `src/main/java/uy/mundoemprendedor/BancaServlet.java` | Atiende la banca de clientes: saldos, depósitos, transferencias, conversiones y solicitudes. |
+| `src/main/java/uy/mundoemprendedor/IntegracionesServlet.java` | Muestra al administrador el panel demostrativo de integraciones. |
+| `src/main/java/uy/mundoemprendedor/Navegacion.java` | Construye la barra de navegación según los roles del usuario. |
 | `src/main/webapp/index.jsp` | Página principal y comprobación periódica del estado de la base de datos. |
 | `src/main/webapp/estilos.css` | Apariencia visual y reglas para adaptar la página a pantallas pequeñas. |
 | `pom.xml` | Configuración de Maven, dependencias Java y empaquetado WAR. |
